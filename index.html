@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safe Homes Gasline — Advanced Gas Infrastructure</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#F4C542;
+  --amber:#FF9A3C;
+  --black:#0D0D0D;
+  --graphite:#1B1B1B;
+  --white:#F8F8F8;
+  --muted:#888;
+  --border:#2a2a2a;
+}
+html{scroll-behavior:smooth}
+body{background:var(--black);color:var(--white);font-family:'Inter',sans-serif;overflow-x:hidden;cursor:none}
+
+/* Custom cursor */
+.cursor{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s}
+.cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(244,197,66,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .1s,width .2s,height .2s}
+.cursor-ring.expand{width:56px;height:56px;border-color:rgba(244,197,66,0.2)}
+
+/* Nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:24px 60px;display:flex;align-items:center;justify-content:space-between;transition:background .4s,padding .3s}
+nav.scrolled{background:rgba(13,13,13,0.95);backdrop-filter:blur(20px);padding:16px 60px;border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:12px}
+.nav-logo-mark{width:32px;height:32px;position:relative}
+.nav-logo-mark svg{width:100%;height:100%}
+.nav-brand{font-size:15px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase}
+.nav-brand span{color:var(--gold)}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(248,248,248,0.6);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:10px 24px;font-size:11px;letter-spacing:0.14em;text-transform:uppercase;cursor:none;transition:background .2s,color .2s}
+.nav-cta:hover{background:var(--gold);color:var(--black)}
+
+/* Hero */
+#hero{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-content{position:relative;z-index:10;text-align:center;max-width:900px;padding:0 40px}
+.hero-eyebrow{font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:28px;opacity:0;animation:fadeUp .8s .4s forwards}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(42px,6vw,82px);font-weight:400;line-height:1.08;margin-bottom:28px;opacity:0;animation:fadeUp .8s .6s forwards}
+.hero-title em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:16px;line-height:1.7;color:rgba(248,248,248,0.55);max-width:520px;margin:0 auto 48px;opacity:0;animation:fadeUp .8s .8s forwards}
+.hero-actions{display:flex;gap:20px;justify-content:center;opacity:0;animation:fadeUp .8s 1s forwards}
+.btn-primary{background:var(--gold);color:var(--black);padding:14px 36px;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;font-weight:600;border:none;cursor:none;transition:transform .2s,box-shadow .2s}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 20px 60px rgba(244,197,66,0.3)}
+.btn-outline{background:transparent;color:var(--white);padding:14px 36px;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;border:1px solid rgba(248,248,248,0.3);cursor:none;transition:border-color .2s,color .2s}
+.btn-outline:hover{border-color:var(--white);color:var(--white)}
+.hero-scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;animation:fadeUp .8s 1.4s forwards}
+.hero-scroll span{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(248,248,248,0.3)}
+.scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollPulse 2s infinite}
+
+/* Stats bar */
+#stats-bar{background:var(--graphite);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:40px 60px;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.stat-item{text-align:center;padding:0 40px;position:relative}
+.stat-item:not(:last-child)::after{content:'';position:absolute;right:0;top:10%;height:80%;width:1px;background:var(--border)}
+.stat-num{font-family:'Playfair Display',serif;font-size:52px;font-weight:400;color:var(--gold);line-height:1}
+.stat-label{font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(248,248,248,0.4);margin-top:10px}
+
+/* Section base */
+section{padding:120px 60px}
+.section-eyebrow{font-size:10px;letter-spacing:0.28em;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(32px,4vw,54px);font-weight:400;line-height:1.15;margin-bottom:24px}
+.section-title em{font-style:italic;color:var(--gold)}
+.section-body{font-size:16px;line-height:1.8;color:rgba(248,248,248,0.5);max-width:560px}
+
+/* About */
+#about{background:var(--graphite);display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center}
+.about-visual{position:relative;height:520px}
+#about-canvas{width:100%;height:100%}
+.about-badge{position:absolute;bottom:40px;right:-20px;background:var(--black);border:1px solid var(--border);padding:24px 28px;width:200px}
+.about-badge-num{font-family:'Playfair Display',serif;font-size:36px;color:var(--gold)}
+.about-badge-label{font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+
+/* Services */
+#services{background:var(--black)}
+.services-header{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;margin-bottom:80px}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+.service-card{background:var(--black);padding:48px 40px;position:relative;overflow:hidden;cursor:none;transition:background .3s}
+.service-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);transform:scaleX(0);transition:transform .4s}
+.service-card:hover{background:var(--graphite)}
+.service-card:hover::before{transform:scaleX(1)}
+.service-num{font-size:10px;letter-spacing:0.2em;color:rgba(244,197,66,0.4);margin-bottom:32px}
+.service-icon{width:44px;height:2px;background:var(--gold);margin-bottom:28px;position:relative}
+.service-icon::after{content:'';position:absolute;right:0;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.service-title{font-size:17px;font-weight:500;margin-bottom:14px;line-height:1.3}
+.service-desc{font-size:13px;line-height:1.7;color:rgba(248,248,248,0.4)}
+
+/* Impact */
+#impact{background:var(--graphite);text-align:center}
+#impact-canvas{width:100%;height:520px;margin:60px 0}
+.impact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;max-width:800px;margin:0 auto}
+.impact-item{}
+.impact-num{font-family:'Playfair Display',serif;font-size:56px;color:var(--gold)}
+.impact-label{font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:rgba(248,248,248,0.35);margin-top:8px}
+
+/* Why Choose Us */
+#why{background:var(--black)}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.why-list{margin-top:20px}
+.why-item{padding:28px 0;border-bottom:1px solid var(--border);display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start;opacity:0;transform:translateX(-20px);transition:opacity .5s,transform .5s}
+.why-item.visible{opacity:1;transform:translateX(0)}
+.why-num{font-size:11px;color:var(--gold);letter-spacing:0.1em;padding-top:3px}
+.why-title{font-size:15px;font-weight:500;margin-bottom:6px}
+.why-desc{font-size:13px;color:rgba(248,248,248,0.4);line-height:1.6}
+.why-visual{position:sticky;top:120px;height:500px}
+#why-canvas{width:100%;height:100%}
+
+/* Testimonials */
+#testimonials{background:var(--graphite);overflow:hidden}
+.testimonials-header{margin-bottom:60px}
+.testimonials-track{display:flex;gap:32px;animation:scrollTrack 30s linear infinite}
+.testimonials-track:hover{animation-play-state:paused}
+.testimonial-card{flex:0 0 380px;background:var(--black);border:1px solid var(--border);padding:40px 36px;position:relative}
+.testimonial-card::before{content:'"';font-family:'Playfair Display',serif;font-size:80px;color:var(--gold);opacity:0.15;position:absolute;top:16px;left:28px;line-height:1}
+.test-stars{display:flex;gap:4px;margin-bottom:20px}
+.star{width:12px;height:12px;background:var(--gold);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.test-text{font-size:14px;line-height:1.75;color:rgba(248,248,248,0.6);margin-bottom:28px}
+.test-author{font-size:12px;font-weight:500;letter-spacing:0.08em}
+.test-role{font-size:11px;color:rgba(248,248,248,0.3);margin-top:3px}
+
+/* Founder */
+#founder{background:var(--black);display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center}
+.founder-visual{position:relative;height:560px;background:var(--graphite);overflow:hidden}
+.founder-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;position:relative}
+.founder-initials{font-family:'Playfair Display',serif;font-size:96px;color:rgba(244,197,66,0.15);position:absolute}
+#founder-canvas{position:absolute;inset:0;width:100%;height:100%}
+.founder-tag{position:absolute;bottom:0;left:0;right:0;background:rgba(13,13,13,0.9);backdrop-filter:blur(10px);padding:24px 32px;border-top:1px solid var(--border)}
+.founder-name{font-family:'Playfair Display',serif;font-size:24px;font-weight:400}
+.founder-role{font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);margin-top:4px}
+blockquote{font-family:'Playfair Display',serif;font-size:22px;font-style:italic;line-height:1.55;color:rgba(248,248,248,0.8);margin:28px 0;padding-left:24px;border-left:2px solid var(--gold)}
+
+/* Partnership */
+#partnership{background:var(--graphite);text-align:center}
+.partners-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);max-width:900px;margin:60px auto 0}
+.partner-card{background:var(--graphite);padding:40px 20px;text-align:center;cursor:none;transition:background .3s}
+.partner-card:hover{background:var(--black)}
+.partner-icon{font-size:28px;margin-bottom:14px;display:block;filter:grayscale(1) brightness(.6);transition:filter .3s}
+.partner-card:hover .partner-icon{filter:none}
+.partner-label{font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(248,248,248,0.4)}
+
+/* Contact */
+#contact{background:var(--black);position:relative;overflow:hidden}
+#contact-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0.4}
+.contact-inner{position:relative;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:start}
+.contact-info{padding-top:20px}
+.contact-detail{display:flex;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid var(--border)}
+.contact-detail-label{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(248,248,248,0.3);width:80px}
+.contact-detail-value{font-size:15px;color:var(--white)}
+.contact-detail-value a{color:var(--gold);text-decoration:none}
+.contact-form{}
+.form-group{margin-bottom:24px}
+.form-label{font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(248,248,248,0.4);display:block;margin-bottom:10px}
+.form-input,.form-textarea{width:100%;background:var(--graphite);border:1px solid var(--border);color:var(--white);padding:14px 18px;font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s}
+.form-input:focus,.form-textarea:focus{border-color:var(--gold)}
+.form-textarea{height:130px;resize:none}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+/* Footer */
+footer{background:var(--graphite);padding:48px 60px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.footer-copy{font-size:12px;color:rgba(248,248,248,0.25);letter-spacing:0.08em}
+.footer-links{display:flex;gap:32px}
+.footer-links a{font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(248,248,248,0.3);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--gold)}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scrollPulse{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes scrollTrack{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* Pipeline connector decoration */
+.pipeline-divider{width:100%;height:80px;position:relative;overflow:hidden;background:var(--black)}
+.pipeline-divider svg{width:100%;height:100%}
+
+@media(max-width:900px){
+  nav{padding:20px 24px}
+  nav.scrolled{padding:14px 24px}
+  section{padding:80px 24px}
+  #about,#founder,#why .why-grid,#contact .contact-inner{grid-template-columns:1fr}
+  .services-grid{grid-template-columns:1fr}
+  .services-header{grid-template-columns:1fr}
+  #stats-bar{padding:40px 24px;grid-template-columns:1fr;gap:32px}
+  .stat-item:not(:last-child)::after{display:none}
+  .partners-grid{grid-template-columns:repeat(3,1fr)}
+  footer{flex-direction:column;gap:24px;text-align:center}
+  .nav-links{display:none}
+  .hero-actions{flex-direction:column;align-items:center}
+  .about-visual{height:320px}
+  #why .why-visual{display:none}
+  .impact-grid{gap:24px}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<nav id="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="15" stroke="#F4C542" stroke-width="1"/>
+        <path d="M8 16 Q12 10 16 16 Q20 22 24 16" stroke="#F4C542" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <circle cx="8" cy="16" r="2" fill="#F4C542"/>
+        <circle cx="24" cy="16" r="2" fill="#F4C542"/>
+      </svg>
+    </div>
+    <div class="nav-brand">Safe Homes <span>Gasline</span></div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#impact">Impact</a></li>
+    <li><a href="#founder">Leadership</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta">Get a Quote</button>
+</nav>
+
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Mysore · Karnataka · Premium Gas Infrastructure</p>
+    <h1 class="hero-title">Advanced Gas Infrastructure<br>for <em>Modern Living</em></h1>
+    <p class="hero-sub">Safe, reliable and professionally engineered gasline solutions for residential, commercial and industrial projects across Karnataka.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">Explore Our Work</button>
+      <button class="btn-outline">Schedule Consultation</button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div id="stats-bar">
+  <div class="stat-item reveal">
+    <div class="stat-num" data-target="7">0</div>
+    <div class="stat-label">Years of Precision Engineering</div>
+  </div>
+  <div class="stat-item reveal">
+    <div class="stat-num" data-target="800">0</div>
+    <div class="stat-label">Projects Completed</div>
+  </div>
+  <div class="stat-item reveal">
+    <div class="stat-num" data-target="60000">0</div>
+    <div class="stat-label">Running Feet Installed</div>
+  </div>
+</div>
+
+<section id="about">
+  <div class="about-visual reveal">
+    <canvas id="about-canvas"></canvas>
+    <div class="about-badge">
+      <div class="about-badge-num">No.1</div>
+      <div class="about-badge-label">Gas Infrastructure Specialist in Mysore</div>
+    </div>
+  </div>
+  <div class="about-text">
+    <p class="section-eyebrow reveal">About Safe Homes Gasline</p>
+    <h2 class="section-title reveal">Engineering You Can<br><em>Trust, Absolutely</em></h2>
+    <p class="section-body reveal">Safe Homes Gasline specialises in delivering reliable, safe and professionally executed gas pipeline solutions for residential, commercial and industrial applications.</p>
+    <p class="section-body reveal" style="margin-top:20px">With over 7 years of experience and more than 800 successfully completed projects, we have established ourselves as Mysore's most trusted gas infrastructure specialists — chosen by architects, developers, and builders who demand precision.</p>
+    <button class="btn-primary reveal" style="margin-top:40px">Our Story</button>
+  </div>
+</section>
+
+<section id="services">
+  <div class="services-header">
+    <div>
+      <p class="section-eyebrow reveal">What We Build</p>
+      <h2 class="section-title reveal">Complete Gas Infrastructure<br><em>Solutions</em></h2>
+    </div>
+    <p class="section-body reveal" style="padding-top:20px">Every installation is engineered with precision-grade materials, professional execution, and a safety-first philosophy that's become our signature.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-icon"></div>
+      <div class="service-title">Residential Gasline Systems</div>
+      <div class="service-desc">Custom gas pipeline installations for luxury villas and independent homes, designed for safety, efficiency and aesthetic integration.</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">02</div>
+      <div class="service-icon"></div>
+      <div class="service-title">Commercial Infrastructure</div>
+      <div class="service-desc">High-capacity gas systems for office buildings, retail complexes and commercial properties with full compliance and documentation.</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">03</div>
+      <div class="service-icon"></div>
+      <div class="service-title">Apartment Distribution Systems</div>
+      <div class="service-desc">End-to-end gas distribution for multi-unit residential complexes with individual metering, safety valves and centralised monitoring.</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">04</div>
+      <div class="service-icon"></div>
+      <div class="service-title">Hotel & Restaurant Solutions</div>
+      <div class="service-desc">High-demand gas infrastructure for hospitality projects requiring precision flow control, dual-redundancy and uninterrupted supply.</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">05</div>
+      <div class="service-icon"></div>
+      <div class="service-title">Industrial Installations</div>
+      <div class="service-desc">Robust industrial gas networks engineered for continuous operations, high-pressure requirements and full regulatory compliance.</div>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">06</div>
+      <div class="service-icon"></div>
+      <div class="service-title">Maintenance & Safety Inspection</div>
+      <div class="service-desc">Scheduled maintenance, pressure testing, leak detection and safety audits to protect your infrastructure investment long-term.</div>
+    </div>
+  </div>
+</section>
+
+<section id="impact">
+  <p class="section-eyebrow reveal" style="text-align:center">Our Footprint</p>
+  <h2 class="section-title reveal" style="text-align:center;max-width:600px;margin:0 auto 16px">Infrastructure That Shapes<br><em>a Region</em></h2>
+  <canvas id="impact-canvas"></canvas>
+  <div class="impact-grid reveal">
+    <div class="impact-item">
+      <div class="impact-num" data-target="800">0</div>
+      <div class="impact-label">Projects Delivered</div>
+    </div>
+    <div class="impact-item">
+      <div class="impact-num" data-target="60000">0</div>
+      <div class="impact-label">Running Feet Installed</div>
+    </div>
+    <div class="impact-item">
+      <div class="impact-num" data-target="7">0</div>
+      <div class="impact-label">Years of Excellence</div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="why-grid">
+    <div>
+      <p class="section-eyebrow reveal">Why Choose Us</p>
+      <h2 class="section-title reveal">Built Different,<br><em>By Design</em></h2>
+      <div class="why-list">
+        <div class="why-item">
+          <span class="why-num">01</span>
+          <div>
+            <div class="why-title">7+ Years Industry Experience</div>
+            <div class="why-desc">Deep expertise in every project type — from compact villas to large-scale apartment complexes and hospitality projects.</div>
+          </div>
+        </div>
+        <div class="why-item">
+          <span class="why-num">02</span>
+          <div>
+            <div class="why-title">Premium Quality Materials</div>
+            <div class="why-desc">We use only certified, high-grade piping, fittings and valves. No compromises on materials, ever.</div>
+          </div>
+        </div>
+        <div class="why-item">
+          <span class="why-num">03</span>
+          <div>
+            <div class="why-title">Safety-First Philosophy</div>
+            <div class="why-desc">Every installation undergoes rigorous pressure testing and safety verification before handover.</div>
+          </div>
+        </div>
+        <div class="why-item">
+          <span class="why-num">04</span>
+          <div>
+            <div class="why-title">Trusted by Architects & Builders</div>
+            <div class="why-desc">Preferred partner for Mysore's leading construction companies, architects and project consultants.</div>
+          </div>
+        </div>
+        <div class="why-item">
+          <span class="why-num">05</span>
+          <div>
+            <div class="why-title">Long-Term Reliability</div>
+            <div class="why-desc">Infrastructure designed for decades of safe, trouble-free operation with ongoing support.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="why-visual">
+      <canvas id="why-canvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="testimonials-header">
+    <p class="section-eyebrow reveal">Client Testimonials</p>
+    <h2 class="section-title reveal">Words from Those<br>Who <em>Trusted Us</em></h2>
+  </div>
+  <div style="overflow:hidden;margin:0 -60px">
+    <div class="testimonials-track" id="test-track">
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">Safe Homes Gasline delivered exceptional quality on our 48-unit apartment complex. The installation was clean, professional and completed ahead of schedule. Highly recommended for any developer.</p>
+        <div class="test-author">Rajesh Kumar</div>
+        <div class="test-role">Developer, Mysore</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">As an architect, I need contractors who understand both precision and aesthetics. Ganesh and his team integrated the gaslines into our villa project seamlessly. Outstanding workmanship.</p>
+        <div class="test-author">Priya Nair</div>
+        <div class="test-role">Principal Architect</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">We've used Safe Homes Gasline for three of our hotel projects. Their understanding of high-demand kitchen gas systems is unmatched. Professional, safe and reliable every single time.</p>
+        <div class="test-author">Suresh Menon</div>
+        <div class="test-role">Hospitality Group, Karnataka</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">The team's technical knowledge is impressive. They identified a better routing solution for our commercial complex that saved us both cost and space. True engineering partners.</p>
+        <div class="test-author">Anand Sharma</div>
+        <div class="test-role">Construction Company, Mysore</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">From initial consultation to final inspection, the process was transparent and professional. Our luxury villa's gasline system is flawless. This is the standard other contractors should aspire to.</p>
+        <div class="test-author">Meena Reddy</div>
+        <div class="test-role">Villa Owner, Mysore</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">We bring Safe Homes Gasline into our projects as a trusted sub-contractor. Their documentation, compliance and workmanship quality sets them apart. Seven years of consistent excellence.</p>
+        <div class="test-author">Vikram Shetty</div>
+        <div class="test-role">Project Consultant</div>
+      </div>
+      <!-- Duplicate for seamless loop -->
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">Safe Homes Gasline delivered exceptional quality on our 48-unit apartment complex. The installation was clean, professional and completed ahead of schedule. Highly recommended for any developer.</p>
+        <div class="test-author">Rajesh Kumar</div>
+        <div class="test-role">Developer, Mysore</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">As an architect, I need contractors who understand both precision and aesthetics. Ganesh and his team integrated the gaslines into our villa project seamlessly. Outstanding workmanship.</p>
+        <div class="test-author">Priya Nair</div>
+        <div class="test-role">Principal Architect</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">We've used Safe Homes Gasline for three of our hotel projects. Their understanding of high-demand kitchen gas systems is unmatched. Professional, safe and reliable every single time.</p>
+        <div class="test-author">Suresh Menon</div>
+        <div class="test-role">Hospitality Group, Karnataka</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">The team's technical knowledge is impressive. They identified a better routing solution for our commercial complex that saved us both cost and space. True engineering partners.</p>
+        <div class="test-author">Anand Sharma</div>
+        <div class="test-role">Construction Company, Mysore</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">From initial consultation to final inspection, the process was transparent and professional. Our luxury villa's gasline system is flawless. This is the standard other contractors should aspire to.</p>
+        <div class="test-author">Meena Reddy</div>
+        <div class="test-role">Villa Owner, Mysore</div>
+      </div>
+      <div class="testimonial-card">
+        <div class="test-stars"><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div></div>
+        <p class="test-text">We bring Safe Homes Gasline into our projects as a trusted sub-contractor. Their documentation, compliance and workmanship quality sets them apart. Seven years of consistent excellence.</p>
+        <div class="test-author">Vikram Shetty</div>
+        <div class="test-role">Project Consultant</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="founder">
+  <div class="founder-visual reveal">
+    <canvas id="founder-canvas"></canvas>
+    <div class="founder-initials">GT</div>
+    <div class="founder-tag">
+      <div class="founder-name">Ganesh Tilak</div>
+      <div class="founder-role">Founder & Director</div>
+    </div>
+  </div>
+  <div>
+    <p class="section-eyebrow reveal">Leadership</p>
+    <h2 class="section-title reveal">Built on Trust,<br>Safety & <em>Precision</em></h2>
+    <blockquote class="reveal">"Our mission has never been to simply install pipelines. It's to build infrastructure that families and businesses trust with their lives — every single day."</blockquote>
+    <p class="section-body reveal" style="margin-top:24px">Ganesh Tilak founded Safe Homes Gasline with a singular vision: to bring engineering precision and premium standards to gas infrastructure in Karnataka.</p>
+    <p class="section-body reveal" style="margin-top:16px">Over seven years, that vision has been validated by 800+ successful projects, a spotless safety record, and the trust of Mysore's most discerning builders, architects and developers.</p>
+    <p class="section-body reveal" style="margin-top:16px">Today, Safe Homes Gasline is the preferred gasline partner for Karnataka's premium construction sector — not because of price, but because of uncompromising quality.</p>
+  </div>
+</section>
+
+<section id="partnership">
+  <p class="section-eyebrow reveal" style="text-align:center">Build Together</p>
+  <h2 class="section-title reveal" style="text-align:center;max-width:640px;margin:0 auto">Let's Build Better<br>Infrastructure <em>Together</em></h2>
+  <p class="section-body reveal" style="text-align:center;margin:20px auto 0;max-width:520px">Safe Homes Gasline is the trusted partner for Karnataka's most ambitious construction and development projects.</p>
+  <div class="partners-grid">
+    <div class="partner-card reveal">
+      <span class="partner-icon">🏗</span>
+      <div class="partner-label">Builders</div>
+    </div>
+    <div class="partner-card reveal">
+      <span class="partner-icon">📐</span>
+      <div class="partner-label">Architects</div>
+    </div>
+    <div class="partner-card reveal">
+      <span class="partner-icon">⚙️</span>
+      <div class="partner-label">Engineers</div>
+    </div>
+    <div class="partner-card reveal">
+      <span class="partner-icon">🏢</span>
+      <div class="partner-label">Developers</div>
+    </div>
+    <div class="partner-card reveal">
+      <span class="partner-icon">📋</span>
+      <div class="partner-label">Consultants</div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <canvas id="contact-canvas"></canvas>
+  <div class="contact-inner">
+    <div>
+      <p class="section-eyebrow reveal">Get in Touch</p>
+      <h2 class="section-title reveal">Begin Your<br><em>Project Today</em></h2>
+      <p class="section-body reveal" style="margin-bottom:40px">Whether you're a developer planning a new complex, an architect designing a villa, or a restaurant requiring a reliable gas infrastructure — we're ready.</p>
+      <div class="contact-info reveal">
+        <div class="contact-detail">
+          <span class="contact-detail-label">Phone</span>
+          <span class="contact-detail-value"><a href="tel:+918867485198">+91 88674 85198</a></span>
+        </div>
+        <div class="contact-detail">
+          <span class="contact-detail-label">Email</span>
+          <span class="contact-detail-value"><a href="mailto:info@safehomesgasline.com">info@safehomesgasline.com</a></span>
+        </div>
+        <div class="contact-detail">
+          <span class="contact-detail-label">Location</span>
+          <span class="contact-detail-value">Mysore, Karnataka</span>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form reveal">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-input" placeholder="Full name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" class="form-input" placeholder="+91 XXXXX XXXXX">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" placeholder="your@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Project Type</label>
+        <input type="text" class="form-input" placeholder="Residential / Commercial / Hotel / Apartment…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tell Us About Your Project</label>
+        <textarea class="form-textarea" placeholder="Brief description of your project scope…"></textarea>
+      </div>
+      <button class="btn-primary" style="width:100%">Submit Inquiry</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-copy">© 2025 Safe Homes Gasline, Mysore. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<script>
+/* ─── Cursor ─── */
+const cur=document.getElementById('cursor'),curR=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+function animCursor(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(animCursor)}
+animCursor();
+document.querySelectorAll('button,a,.service-card,.partner-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>curR.classList.add('expand'));
+  el.addEventListener('mouseleave',()=>curR.classList.remove('expand'));
+});
+
+/* ─── Nav scroll ─── */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>60)});
+
+/* ─── Reveal on scroll ─── */
+const revObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revObs.unobserve(e.target)}})
+},{threshold:.15});
+document.querySelectorAll('.reveal,.why-item').forEach(el=>revObs.observe(el));
+
+/* ─── Counter animation ─── */
+function animCounter(el,target,suffix=''){
+  let start=0;const dur=2000;const step=16;const inc=target/(dur/step);
+  const timer=setInterval(()=>{
+    start=Math.min(start+inc,target);
+    el.textContent=Math.round(start).toLocaleString()+(suffix||'');
+    if(start>=target)clearInterval(timer);
+  },step);
+}
+const cntObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const num=e.target.querySelector('[data-target]');
+      if(num&&!num.dataset.done){
+        num.dataset.done='1';
+        const t=parseInt(num.dataset.target);
+        const suffix=num.closest('#stats-bar')&&t===7?'+':t===800?'+':t===60000?'+':'';
+        animCounter(num,t,suffix);
+      }
+    }
+  });
+},{threshold:.3});
+document.querySelectorAll('#stats-bar .stat-item,#impact').forEach(el=>cntObs.observe(el));
+
+/* ─── HERO CANVAS ─── */
+(function(){
+  const cv=document.getElementById('hero-canvas');
+  const ctx=cv.getContext('2d');
+  let W,H,t=0;
+  function resize(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+
+  const pipes=[];
+  for(let i=0;i<6;i++){
+    pipes.push({
+      x:Math.random()*W,y:Math.random()*H,
+      vx:(Math.random()-.5)*0.4,vy:(Math.random()-.5)*0.4,
+      len:Math.random()*200+80,
+      opacity:Math.random()*0.3+0.05,
+      width:Math.random()*2+0.5,
+      phase:Math.random()*Math.PI*2
+    });
+  }
+
+  function drawPipeline(x1,y1,angle,length,opacity,width,glow){
+    const x2=x1+Math.cos(angle)*length;
+    const y2=y1+Math.sin(angle)*length;
+    const mx=(x1+x2)/2+Math.cos(angle+Math.PI/2)*40*Math.sin(t*.3+glow);
+    const my=(y1+y2)/2+Math.sin(angle+Math.PI/2)*40*Math.sin(t*.3+glow);
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.quadraticCurveTo(mx,my,x2,y2);
+    ctx.strokeStyle=`rgba(244,197,66,${opacity})`;
+    ctx.lineWidth=width;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x1,y1,width+1,0,Math.PI*2);
+    ctx.fillStyle=`rgba(244,197,66,${opacity*1.5})`;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x2,y2,width+1,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  const particles=[];
+  for(let i=0;i<80;i++){
+    particles.push({x:Math.random()*1920,y:Math.random()*1080,size:Math.random()*1.5+0.2,opacity:Math.random()*.4+.05,speed:Math.random()*.2+.05});
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const grad=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.7);
+    grad.addColorStop(0,'rgba(27,27,27,0.4)');
+    grad.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=grad;
+    ctx.fillRect(0,0,W,H);
+
+    particles.forEach(p=>{
+      p.y-=p.speed;
+      if(p.y<0)p.y=H;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fillStyle=`rgba(244,197,66,${p.opacity*(.5+.5*Math.sin(t*.5+p.x))})`;
+      ctx.fill();
+    });
+
+    const mainAngles=[0,Math.PI*.15,Math.PI*.5,Math.PI*.85,Math.PI,Math.PI*1.4];
+    const mainStarts=[[W*.1,H*.7],[W*.05,H*.3],[W*.3,H*.9],[W*.8,H*.8],[W*.9,H*.2],[W*.7,H*.1]];
+    mainAngles.forEach((a,i)=>{
+      const [sx,sy]=mainStarts[i];
+      drawPipeline(sx,sy,a+Math.sin(t*.1+i)*0.05,280+Math.sin(t*.2+i)*20,.08+.04*Math.sin(t*.3+i),1.5,i);
+    });
+
+    const cx2=W/2+Math.cos(t*.15)*20;
+    const cy2=H/2+Math.sin(t*.12)*15;
+    ctx.beginPath();
+    ctx.arc(cx2,cy2,4+Math.sin(t*.5)*2,0,Math.PI*2);
+    ctx.fillStyle='rgba(244,197,66,0.6)';
+    ctx.fill();
+    for(let r=30;r<200;r+=40){
+      ctx.beginPath();
+      ctx.arc(cx2,cy2,r+Math.sin(t*.2+r)*.5,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(244,197,66,${0.04-r*.0001})`;
+      ctx.lineWidth=1;
+      ctx.stroke();
+    }
+
+    t+=.008;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ─── ABOUT CANVAS ─── */
+(function(){
+  const cv=document.getElementById('about-canvas');
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  let W,H,t=0;
+  function resize(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='rgba(244,197,66,0.06)';
+    ctx.lineWidth=1;
+    for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+
+    const routes=[
+      {points:[[20,H*.2],[W*.3,H*.2],[W*.3,H*.6],[W*.7,H*.6]],phase:0},
+      {points:[[W*.5,20],[W*.5,H*.4],[W*.8,H*.4],[W*.8,H*.8]],phase:1},
+      {points:[[20,H*.7],[W*.4,H*.7],[W*.4,H*.9]],phase:2},
+    ];
+
+    routes.forEach(route=>{
+      const pts=route.points;
+      const progress=(Math.sin(t+route.phase)+1)/2;
+      ctx.strokeStyle=`rgba(244,197,66,0.25)`;
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0],pts[0][1]);
+      for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+      ctx.stroke();
+
+      const totalLen=pts.length-1;
+      const traveled=progress*totalLen;
+      const seg=Math.floor(traveled);
+      const frac=traveled-seg;
+      if(seg<pts.length-1){
+        const px=pts[seg][0]+(pts[seg+1][0]-pts[seg][0])*frac;
+        const py=pts[seg][1]+(pts[seg+1][1]-pts[seg][1])*frac;
+        ctx.beginPath();
+        ctx.arc(px,py,5,0,Math.PI*2);
+        ctx.fillStyle='rgba(244,197,66,0.9)';
+        ctx.fill();
+        const grd=ctx.createRadialGradient(px,py,0,px,py,20);
+        grd.addColorStop(0,'rgba(244,197,66,0.3)');
+        grd.addColorStop(1,'rgba(244,197,66,0)');
+        ctx.fillStyle=grd;
+        ctx.beginPath();
+        ctx.arc(px,py,20,0,Math.PI*2);
+        ctx.fill();
+      }
+    });
+
+    pts_label([[W*.3,H*.2],[W*.5,H*.4],[W*.3,H*.7]],['Valve A','Hub B','Node C']);
+    t+=.008;
+    requestAnimationFrame(draw);
+  }
+
+  function pts_label(pts,labels){
+    pts.forEach((p,i)=>{
+      ctx.beginPath();
+      ctx.arc(p[0],p[1],6,0,Math.PI*2);
+      ctx.fillStyle='rgba(244,197,66,0.5)';
+      ctx.fill();
+      ctx.strokeStyle='rgba(244,197,66,0.3)';
+      ctx.lineWidth=1;
+      ctx.beginPath();
+      ctx.arc(p[0],p[1],14,0,Math.PI*2);
+      ctx.stroke();
+      ctx.fillStyle='rgba(248,248,248,0.4)';
+      ctx.font='10px Inter';
+      ctx.fillText(labels[i],p[0]+18,p[1]+4);
+    });
+  }
+  draw();
+})();
+
+/* ─── IMPACT CANVAS ─── */
+(function(){
+  const cv=document.getElementById('impact-canvas');
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  let W,H,t=0;
+  function resize(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+
+  const nodes=[];
+  for(let i=0;i<18;i++){
+    nodes.push({
+      x:80+Math.random()*(W-160),
+      y:40+Math.random()*(H-80),
+      r:Math.random()*3+2,
+      opacity:Math.random()*.6+.3,
+      pulse:Math.random()*Math.PI*2,
+      connected:[]
+    });
+  }
+  nodes.forEach((n,i)=>{
+    nodes.forEach((m,j)=>{
+      if(i!==j){
+        const d=Math.hypot(n.x-m.x,n.y-m.y);
+        if(d<200)n.connected.push(j);
+      }
+    });
+  });
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    nodes.forEach((n,i)=>{
+      n.connected.forEach(j=>{
+        const m=nodes[j];
+        const pulse=Math.sin(t*1.5+n.pulse+j)*.5+.5;
+        ctx.strokeStyle=`rgba(244,197,66,${0.06*pulse})`;
+        ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke();
+        const progress=(t*.3+n.pulse)%1;
+        const px=n.x+(m.x-n.x)*progress;
+        const py=n.y+(m.y-n.y)*progress;
+        ctx.beginPath();ctx.arc(px,py,1.5,0,Math.PI*2);
+        ctx.fillStyle=`rgba(244,197,66,${.4*pulse})`;
+        ctx.fill();
+      });
+      const p=Math.sin(t+n.pulse)*.5+.5;
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r+p*3,0,Math.PI*2);
+      const grd=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r+p*3);
+      grd.addColorStop(0,`rgba(244,197,66,${n.opacity*(.5+.5*p)})`);
+      grd.addColorStop(1,'rgba(244,197,66,0)');
+      ctx.fillStyle=grd;ctx.fill();
+    });
+    t+=.006;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ─── WHY CANVAS ─── */
+(function(){
+  const cv=document.getElementById('why-canvas');
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  let W,H,t=0;
+  function resize(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const cx=W/2,cy=H/2;
+    const rings=[{r:60,speed:.3,nodes:4},{r:120,speed:-.2,nodes:6},{r:190,speed:.15,nodes:8}];
+    rings.forEach(ring=>{
+      ctx.strokeStyle='rgba(244,197,66,0.08)';
+      ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(cx,cy,ring.r,0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<ring.nodes;i++){
+        const a=i*(Math.PI*2/ring.nodes)+t*ring.speed;
+        const nx=cx+Math.cos(a)*ring.r;
+        const ny=cy+Math.sin(a)*ring.r;
+        ctx.beginPath();ctx.arc(nx,ny,4,0,Math.PI*2);
+        ctx.fillStyle='rgba(244,197,66,0.5)';
+        ctx.fill();
+        ctx.strokeStyle='rgba(244,197,66,0.15)';
+        ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(nx,ny);ctx.stroke();
+      }
+    });
+    ctx.beginPath();ctx.arc(cx,cy,16+Math.sin(t)*3,0,Math.PI*2);
+    const grd=ctx.createRadialGradient(cx,cy,0,cx,cy,20);
+    grd.addColorStop(0,'rgba(244,197,66,0.9)');
+    grd.addColorStop(1,'rgba(244,197,66,0)');
+    ctx.fillStyle=grd;ctx.fill();
+    t+=.006;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ─── FOUNDER CANVAS ─── */
+(function(){
+  const cv=document.getElementById('founder-canvas');
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  let W,H,t=0;
+  function resize(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const grd=ctx.createLinearGradient(0,0,W,H);
+    grd.addColorStop(0,'#1B1B1B');grd.addColorStop(1,'#0D0D0D');
+    ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(244,197,66,0.04)';
+    ctx.lineWidth=1;
+    for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    const blueprintLines=[[0,H*.3,W*.4,H*.3],[W*.4,H*.3,W*.4,H*.7],[W*.4,H*.7,W,H*.7],
+      [W*.2,H*.1,W*.2,H*.3],[W*.6,H*.7,W*.6,H*.9],[W*.2,H*.5,W*.7,H*.5]];
+    blueprintLines.forEach(([x1,y1,x2,y2])=>{
+      ctx.strokeStyle='rgba(244,197,66,0.12)';
+      ctx.lineWidth=1.5;
+      ctx.setLineDash([8,4]);
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    const px=W*.5+Math.sin(t*.2)*10,py=H*.42+Math.cos(t*.15)*8;
+    const personGrd=ctx.createRadialGradient(px,py*.6,0,px,H*.5,W*.35);
+    personGrd.addColorStop(0,'rgba(244,197,66,0.06)');
+    personGrd.addColorStop(1,'rgba(244,197,66,0)');
+    ctx.fillStyle=personGrd;
+    ctx.beginPath();ctx.ellipse(px,H*.5,W*.3,H*.35,0,0,Math.PI*2);ctx.fill();
+    t+=.005;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ─── CONTACT CANVAS ─── */
+(function(){
+  const cv=document.getElementById('contact-canvas');
+  if(!cv)return;
+  const ctx=cv.getContext('2d');
+  let W,H,t=0;
+  function resize(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight}
+  resize();window.addEventListener('resize',resize);
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const lines=[];
+    for(let i=0;i<8;i++){
+      const x=80+i*Math.floor(W/9);
+      lines.push({x1:x,y1:0,x2:x+100*Math.sin(t*.1+i),y2:H,op:.04+.02*Math.sin(t+i)});
+    }
+    lines.forEach(l=>{
+      ctx.strokeStyle=`rgba(244,197,66,${l.op})`;
+      ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(l.x1,l.y1);ctx.lineTo(l.x2,l.y2);ctx.stroke();
+    });
+    const hx=W*.5,hy=H*.5;
+    for(let r=40;r<300;r+=50){
+      const a=(t*.2)%(Math.PI*2);
+      ctx.beginPath();ctx.arc(hx,hy,r,a,a+Math.PI*.5);
+      ctx.strokeStyle=`rgba(244,197,66,${.06-r*.0001})`;
+      ctx.lineWidth=1;ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(hx,hy,10+Math.sin(t)*3,0,Math.PI*2);
+    ctx.fillStyle='rgba(244,197,66,0.15)';ctx.fill();
+    t+=.008;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ─── Impact counter observer ─── */
+const impactObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.querySelectorAll('[data-target]').forEach(el=>{
+        if(!el.dataset.done){
+          el.dataset.done='1';
+          const tgt=parseInt(el.dataset.target);
+          let s=0;const inc=tgt/120;
+          const tim=setInterval(()=>{s=Math.min(s+inc,tgt);el.textContent=Math.round(s).toLocaleString()+'+';if(s>=tgt)clearInterval(tim)},16);
+        }
+      });
+      impactObs.unobserve(e.target);
+    }
+  });
+},{threshold:.3});
+document.querySelectorAll('#impact').forEach(el=>impactObs.observe(el));
+</script>
+</body>
+</html>
